@@ -1,0 +1,1706 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MathLearn - Aplikasi Pembelajaran Matematika</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .gradient-bg {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        .card-hover {
+            transition: all 0.3s ease;
+        }
+        .card-hover:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+        }
+        .video-container {
+            position: relative;
+            width: 100%;
+            height: 0;
+            padding-bottom: 56.25%;
+            background: #f3f4f6;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .video-placeholder {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+        }
+    </style>
+</head>
+<body class="bg-gray-50 min-h-screen">
+    <!-- Header -->
+    <header class="gradient-bg text-white shadow-lg">
+        <div class="container mx-auto px-6 py-4">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center space-x-3">
+                    <div class="text-3xl">📚</div>
+                    <h1 class="text-2xl font-bold">MathLearn</h1>
+                </div>
+                <nav class="hidden md:flex space-x-6" id="mainNav">
+                    <!-- Navigation will be populated based on user type -->
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="container mx-auto px-6 py-8">
+        <!-- Login Selection Page -->
+        <div id="loginSelectionPage" class="space-y-8">
+            <div class="text-center">
+                <h2 class="text-4xl font-bold text-gray-800 mb-4">Selamat Datang di MathLearn</h2>
+                <p class="text-xl text-gray-600 mb-8">Silakan pilih jenis akun Anda untuk masuk</p>
+            </div>
+
+            <div class="grid md:grid-cols-2 gap-8 max-w-4xl mx-auto">
+                <!-- Student Login Card -->
+                <div class="bg-white rounded-xl shadow-lg p-8 card-hover cursor-pointer" onclick="showLoginForm('student')">
+                    <div class="text-center">
+                        <div class="text-6xl mb-4">🎓</div>
+                        <h3 class="text-2xl font-bold text-gray-800 mb-4">Login Siswa</h3>
+                        <p class="text-gray-600 mb-6">Akses materi pembelajaran dan pantau progress belajar Anda</p>
+                        <button class="bg-blue-600 text-white px-6 py-3 rounded-lg hover:bg-blue-700 transition-colors">
+                            Masuk sebagai Siswa
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Teacher Login Card -->
+                <div class="bg-white rounded-xl shadow-lg p-8 card-hover cursor-pointer" onclick="showLoginForm('teacher')">
+                    <div class="text-center">
+                        <div class="text-6xl mb-4">👨‍🏫</div>
+                        <h3 class="text-2xl font-bold text-gray-800 mb-4">Login Guru</h3>
+                        <p class="text-gray-600 mb-6">Pantau progress siswa dan kelola pembelajaran</p>
+                        <button class="bg-green-600 text-white px-6 py-3 rounded-lg hover:bg-green-700 transition-colors">
+                            Masuk sebagai Guru
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Login Form Page -->
+        <div id="loginFormPage" class="hidden">
+            <div class="max-w-md mx-auto bg-white rounded-xl shadow-lg p-8">
+                <div class="text-center mb-6">
+                    <div id="loginIcon" class="text-6xl mb-4"></div>
+                    <h2 id="loginTitle" class="text-2xl font-bold text-gray-800 mb-2"></h2>
+                    <p class="text-gray-600">Masukkan username dan password Anda</p>
+                </div>
+
+                <form id="loginForm" onsubmit="handleLogin(event)">
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Username</label>
+                            <input type="text" id="username" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Password</label>
+                            <input type="password" id="password" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                        </div>
+                        <button type="submit" class="w-full bg-blue-600 text-white py-2 rounded-lg hover:bg-blue-700 transition-colors">
+                            Masuk
+                        </button>
+                    </div>
+                </form>
+
+                <div class="mt-6 text-center">
+                    <button onclick="showLoginSelection()" class="text-blue-600 hover:text-blue-800">← Kembali ke pilihan login</button>
+                </div>
+
+                <!-- Demo Credentials -->
+                <div class="mt-6 p-4 bg-gray-50 rounded-lg">
+                    <h4 class="font-semibold text-sm text-gray-700 mb-2">Demo Akun:</h4>
+                    <div id="demoCredentials" class="text-xs text-gray-600 space-y-1">
+                        <!-- Will be populated by JavaScript -->
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Teacher Dashboard -->
+        <div id="teacherDashboard" class="hidden space-y-8">
+            <div class="flex items-center justify-between">
+                <div>
+                    <h2 class="text-3xl font-bold text-gray-800">Ratna Nuranriani Syam, S.Pd.,Gr.</h2>
+                    <p class="text-gray-600">Selamat datang, <span id="teacherName"></span></p>
+                </div>
+                <button onclick="logout()" class="bg-red-600 text-white px-4 py-2 rounded-lg hover:bg-red-700 transition-colors">
+                    Logout
+                </button>
+            </div>
+
+            <!-- Statistics Cards -->
+            <div class="grid md:grid-cols-4 gap-6">
+                <div class="bg-white rounded-xl shadow-lg p-6">
+                    <div class="flex items-center">
+                        <div class="text-3xl mr-4">👥</div>
+                        <div>
+                            <p class="text-sm text-gray-600">Total Siswa</p>
+                            <p class="text-2xl font-bold text-gray-800" id="totalStudents">4</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="bg-white rounded-xl shadow-lg p-6">
+                    <div class="flex items-center">
+                        <div class="text-3xl mr-4">✅</div>
+                        <div>
+                            <p class="text-sm text-gray-600">Materi Selesai</p>
+                            <p class="text-2xl font-bold text-green-600" id="completedMaterials">6</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="bg-white rounded-xl shadow-lg p-6">
+                    <div class="flex items-center">
+                        <div class="text-3xl mr-4">📊</div>
+                        <div>
+                            <p class="text-sm text-gray-600">Rata-rata Skor</p>
+                            <p class="text-2xl font-bold text-blue-600" id="averageScore">87.6</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="bg-white rounded-xl shadow-lg p-6">
+                    <div class="flex items-center">
+                        <div class="text-3xl mr-4">⏱️</div>
+                        <div>
+                            <p class="text-sm text-gray-600">Waktu Belajar</p>
+                            <p class="text-2xl font-bold text-purple-600" id="totalTime">242 menit</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Student Progress Table -->
+            <div class="bg-white rounded-xl shadow-lg p-6">
+                <h3 class="text-xl font-bold text-gray-800 mb-6">Progress Siswa</h3>
+                <div class="overflow-x-auto">
+                    <table class="w-full">
+                        <thead>
+                            <tr class="border-b">
+                                <th class="text-left py-3 px-4">Nama Siswa</th>
+                                <th class="text-left py-3 px-4">Kelas</th>
+                                <th class="text-left py-3 px-4">Materi Selesai</th>
+                                <th class="text-left py-3 px-4">Rata-rata Skor</th>
+                                <th class="text-left py-3 px-4">Waktu Belajar</th>
+                                <th class="text-left py-3 px-4">Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="studentProgressTable">
+                            <!-- Will be populated by JavaScript -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Detailed Progress -->
+            <div class="bg-white rounded-xl shadow-lg p-6">
+                <h3 class="text-xl font-bold text-gray-800 mb-6">Progress Detail per Materi</h3>
+                <div id="detailedProgress">
+                    <!-- Will be populated by JavaScript -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Student Dashboard -->
+        <div id="studentDashboard" class="hidden space-y-8">
+            <div class="flex items-center justify-between">
+                <div>
+                    <h2 class="text-3xl font-bold text-gray-800">Dashboard Siswa</h2>
+                    <p class="text-gray-600">Selamat datang, <span id="studentName"></span></p>
+                </div>
+                <button onclick="logout()" class="bg-red-600 text-white px-4 py-2 rounded-lg hover:bg-red-700 transition-colors">
+                    Logout
+                </button>
+            </div>
+
+            <!-- Student Progress Cards -->
+            <div class="grid md:grid-cols-3 gap-6">
+                <div class="bg-white rounded-xl shadow-lg p-6">
+                    <div class="flex items-center">
+                        <div class="text-3xl mr-4">📚</div>
+                        <div>
+                            <p class="text-sm text-gray-600">Materi Selesai</p>
+                            <p class="text-2xl font-bold text-green-600" id="studentCompletedMaterials">0</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="bg-white rounded-xl shadow-lg p-6">
+                    <div class="flex items-center">
+                        <div class="text-3xl mr-4">🎯</div>
+                        <div>
+                            <p class="text-sm text-gray-600">Rata-rata Skor</p>
+                            <p class="text-2xl font-bold text-blue-600" id="studentAverageScore">0</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="bg-white rounded-xl shadow-lg p-6">
+                    <div class="flex items-center">
+                        <div class="text-3xl mr-4">⏱️</div>
+                        <div>
+                            <p class="text-sm text-gray-600">Total Waktu Belajar</p>
+                            <p class="text-2xl font-bold text-purple-600" id="studentTotalTime">0 menit</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Student Progress Chart -->
+            <div class="bg-white rounded-xl shadow-lg p-6">
+                <h3 class="text-xl font-bold text-gray-800 mb-6">Progress Pembelajaran Anda</h3>
+                <div id="studentProgressChart">
+                    <!-- Will be populated by JavaScript -->
+                </div>
+            </div>
+
+            <!-- Continue Learning -->
+            <div class="bg-white rounded-xl shadow-lg p-6">
+                <h3 class="text-xl font-bold text-gray-800 mb-4">Lanjutkan Belajar</h3>
+                <div id="continuelearning">
+                    <!-- Will be populated by JavaScript -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Home Page -->
+        <div id="homePage" class="hidden space-y-8">
+            <div class="text-center">
+                <h2 class="text-4xl font-bold text-gray-800 mb-4">Selamat Datang di MathLearn</h2>
+                <p class="text-xl text-gray-600 mb-8">Platform pembelajaran matematika interaktif untuk siswa SMA</p>
+            </div>
+
+            <div class="grid md:grid-cols-2 gap-8">
+                <!-- Kelas XI Card -->
+                <div class="bg-white rounded-xl shadow-lg p-8 card-hover cursor-pointer" onclick="showClass(11)">
+                    <div class="text-center">
+                        <div class="text-6xl mb-4">🎯</div>
+                        <h3 class="text-2xl font-bold text-gray-800 mb-4">Kelas XI</h3>
+                        <p class="text-gray-600 mb-6">Pelajari materi semester ganjil kelas XI dengan video interaktif dan latihan soal</p>
+                        <div class="space-y-2 text-left">
+                            <div class="flex items-center space-x-2">
+                                <span class="text-green-500">✓</span>
+                                <span class="text-sm">Bunga Majemuk dan Anuitas</span>
+                            </div>
+                            <div class="flex items-center space-x-2">
+                                <span class="text-green-500">✓</span>
+                                <span class="text-sm">Fungsi Komposisi dan Invers</span>
+                            </div>
+                            <div class="flex items-center space-x-2">
+                                <span class="text-green-500">✓</span>
+                                <span class="text-sm">Matriks</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Kelas XII Card -->
+                <div class="bg-white rounded-xl shadow-lg p-8 card-hover cursor-pointer" onclick="showClass(12)">
+                    <div class="text-center">
+                        <div class="text-6xl mb-4">🚀</div>
+                        <h3 class="text-2xl font-bold text-gray-800 mb-4">Kelas XII</h3>
+                        <p class="text-gray-600 mb-6">Lanjutkan pembelajaran dengan materi kelas XII yang lebih menantang</p>
+                        <div class="space-y-2 text-left">
+                            <div class="flex items-center space-x-2">
+                                <span class="text-green-500">✓</span>
+                                <span class="text-sm">Transformasi Fungsi</span>
+                            </div>
+                            <div class="flex items-center space-x-2">
+                                <span class="text-green-500">✓</span>
+                                <span class="text-sm">Lingkaran</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Class Pages -->
+        <div id="classPage" class="hidden">
+            <div class="flex items-center mb-8">
+                <button onclick="showHome()" class="text-blue-600 hover:text-blue-800 mr-4">← Kembali</button>
+                <h2 id="classTitle" class="text-3xl font-bold text-gray-800"></h2>
+            </div>
+
+            <div id="chaptersGrid" class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- Chapters will be populated by JavaScript -->
+            </div>
+        </div>
+
+        <!-- Chapter Detail Page -->
+        <div id="chapterPage" class="hidden">
+            <div class="flex items-center mb-8">
+                <button onclick="goBackToClass()" class="text-blue-600 hover:text-blue-800 mr-4">← Kembali ke Daftar Bab</button>
+                <h2 id="chapterTitle" class="text-3xl font-bold text-gray-800"></h2>
+            </div>
+
+            <div class="grid lg:grid-cols-3 gap-8">
+                <!-- Sidebar -->
+                <div class="lg:col-span-1">
+                    <div class="bg-white rounded-xl shadow-lg p-6 sticky top-6">
+                        <h3 class="text-xl font-bold text-gray-800 mb-4">Sub Materi</h3>
+                        <div id="subChaptersList" class="space-y-2">
+                            <!-- Sub chapters will be populated -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Main Content -->
+                <div class="lg:col-span-2 space-y-8">
+                    <!-- Video Section -->
+                    <div class="bg-white rounded-xl shadow-lg p-6">
+                        <h3 class="text-xl font-bold text-gray-800 mb-4">📹 Video Pembelajaran</h3>
+                        <div class="video-container">
+                            <div class="video-placeholder text-center">
+                                <div class="text-4xl mb-2">🎥</div>
+                                <p class="text-gray-600">Video Pembelajaran Interaktif</p>
+                                <p class="text-sm text-gray-500 mt-2">Klik play untuk memulai pembelajaran</p>
+                                <button class="mt-4 bg-blue-600 text-white px-6 py-2 rounded-lg hover:bg-blue-700 transition-colors">
+                                    ▶️ Mulai Video
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Material Content -->
+                    <div class="bg-white rounded-xl shadow-lg p-6">
+                        <h3 class="text-xl font-bold text-gray-800 mb-4">📖 Materi Pembelajaran</h3>
+                        <div id="materialContent" class="prose max-w-none">
+                            <!-- Material content will be populated -->
+                        </div>
+                    </div>
+
+                    <!-- Example Problems -->
+                    <div class="bg-white rounded-xl shadow-lg p-6">
+                        <h3 class="text-xl font-bold text-gray-800 mb-4">💡 Contoh Soal</h3>
+                        <div id="exampleProblems" class="space-y-4">
+                            <!-- Example problems will be populated -->
+                        </div>
+                    </div>
+
+                    <!-- Practice Quiz -->
+                    <div class="bg-white rounded-xl shadow-lg p-6">
+                        <h3 class="text-xl font-bold text-gray-800 mb-4">📝 Latihan Soal</h3>
+                        <div id="practiceQuiz">
+                            <!-- Quiz will be populated -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Quiz Page -->
+        <div id="quizPage" class="hidden">
+            <div class="max-w-4xl mx-auto">
+                <div class="flex items-center justify-between mb-8">
+                    <button onclick="goBackToChapter()" class="text-blue-600 hover:text-blue-800">← Kembali ke Materi</button>
+                    <div class="text-right">
+                        <div class="text-sm text-gray-600">Soal <span id="currentQuestion">1</span> dari <span id="totalQuestions">5</span></div>
+                        <div class="text-lg font-bold text-gray-800">Skor: <span id="currentScore">0</span></div>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-xl shadow-lg p-8">
+                    <div id="quizContent">
+                        <!-- Quiz content will be populated -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        // User management
+        const users = {
+            students: [
+                { id: 1, username: 'siswa1', password: 'siswa123', name: 'Ahmad Rizki', class: 11 },
+                { id: 2, username: 'siswa2', password: 'siswa123', name: 'Siti Nurhaliza', class: 11 },
+                { id: 3, username: 'siswa3', password: 'siswa123', name: 'Budi Santoso', class: 12 },
+                { id: 4, username: 'siswa4', password: 'siswa123', name: 'Maya Sari', class: 12 }
+            ],
+            teachers: [
+                { id: 1, username: 'guru1', password: 'guru123', name: 'Dr. Matematika', subject: 'Matematika' }
+            ]
+        };
+
+        // Progress tracking
+        let studentProgress = {
+            1: { // siswa1
+                'bunga-tunggal-majemuk': { completed: true, score: 85, timeSpent: 45 },
+                'anuitas': { completed: true, score: 92, timeSpent: 38 },
+                'fungsi-komposisi': { completed: false, score: 0, timeSpent: 15 }
+            },
+            2: { // siswa2
+                'bunga-tunggal-majemuk': { completed: true, score: 78, timeSpent: 52 },
+                'anuitas': { completed: false, score: 0, timeSpent: 20 }
+            },
+            3: { // siswa3
+                'transformasi-fungsi': { completed: true, score: 88, timeSpent: 42 },
+                'persamaan-lingkaran': { completed: true, score: 95, timeSpent: 35 }
+            },
+            4: { // siswa4
+                'transformasi-fungsi': { completed: false, score: 0, timeSpent: 12 }
+            }
+        };
+
+        let currentUser = null;
+        let userType = null; // 'student' or 'teacher'
+
+        // Data struktur untuk semua materi
+        const curriculum = {
+            11: {
+                title: "Kelas XI - Semester Ganjil",
+                chapters: [
+                    {
+                        id: "bunga-majemuk",
+                        title: "Bab 1: Bunga Majemuk dan Anuitas",
+                        icon: "💰",
+                        subChapters: [
+                            { id: "bunga-tunggal-majemuk", title: "A. Bunga Tunggal dan Majemuk" },
+                            { id: "anuitas", title: "B. Anuitas" }
+                        ]
+                    },
+                    {
+                        id: "fungsi-komposisi",
+                        title: "Bab 2: Fungsi Komposisi dan Invers",
+                        icon: "🔄",
+                        subChapters: [
+                            { id: "fungsi-komposisi", title: "A. Fungsi Komposisi" },
+                            { id: "fungsi-invers", title: "B. Fungsi Invers" }
+                        ]
+                    },
+                    {
+                        id: "matriks",
+                        title: "Bab 3: Matriks",
+                        icon: "🔢",
+                        subChapters: [
+                            { id: "notasi-matriks", title: "A. Notasi Matriks" },
+                            { id: "operasi-matriks", title: "B. Operasi Matriks" },
+                            { id: "determinan-invers", title: "C. Determinan dan Invers Matriks" }
+                        ]
+                    }
+                ]
+            },
+            12: {
+                title: "Kelas XII - Semester Ganjil",
+                chapters: [
+                    {
+                        id: "transformasi-fungsi",
+                        title: "Bab 1: Transformasi Fungsi",
+                        icon: "📈",
+                        subChapters: [
+                            { id: "transformasi-fungsi", title: "A. Transformasi Fungsi" },
+                            { id: "komposisi-transformasi", title: "B. Komposisi Transformasi Fungsi" }
+                        ]
+                    },
+                    {
+                        id: "lingkaran",
+                        title: "Bab 2: Lingkaran",
+                        icon: "⭕",
+                        subChapters: [
+                            { id: "persamaan-lingkaran", title: "A. Persamaan Lingkaran" },
+                            { id: "garis-singgung", title: "B. Garis Singgung Lingkaran" }
+                        ]
+                    }
+                ]
+            }
+        };
+
+        // Data materi pembelajaran
+        const materials = {
+            "bunga-tunggal-majemuk": {
+                content: `
+                    <h4 class="text-lg font-semibold mb-3">Pengertian Bunga Tunggal dan Majemuk</h4>
+                    <p class="mb-4"><strong>Bunga Tunggal</strong> adalah bunga yang dihitung hanya dari modal awal saja.</p>
+                    <div class="bg-blue-50 p-4 rounded-lg mb-4">
+                        <p class="font-semibold">Rumus Bunga Tunggal:</p>
+                        <p class="text-lg">B = M × i × t</p>
+                        <p class="text-sm text-gray-600">Dimana: B = Bunga, M = Modal, i = Suku bunga, t = Waktu</p>
+                    </div>
+                    <p class="mb-4"><strong>Bunga Majemuk</strong> adalah bunga yang dihitung dari modal awal ditambah bunga yang telah diperoleh sebelumnya.</p>
+                    <div class="bg-green-50 p-4 rounded-lg">
+                        <p class="font-semibold">Rumus Bunga Majemuk:</p>
+                        <p class="text-lg">M<sub>n</sub> = M<sub>0</sub>(1 + i)<sup>n</sup></p>
+                        <p class="text-sm text-gray-600">Dimana: M<sub>n</sub> = Modal akhir, M<sub>0</sub> = Modal awal, i = Suku bunga, n = Periode</p>
+                    </div>
+                `,
+                examples: [
+                    {
+                        problem: "Pak Ahmad menabung Rp 5.000.000 dengan bunga tunggal 8% per tahun. Berapa bunga yang diperoleh setelah 3 tahun?",
+                        solution: "B = M × i × t = 5.000.000 × 0,08 × 3 = Rp 1.200.000"
+                    },
+                    {
+                        problem: "Bu Sari menabung Rp 10.000.000 dengan bunga majemuk 6% per tahun. Berapa modal akhir setelah 2 tahun?",
+                        solution: "M₂ = 10.000.000 × (1 + 0,06)² = 10.000.000 × 1,1236 = Rp 11.236.000"
+                    }
+                ],
+                quiz: [
+                    {
+                        question: "Modal Rp 8.000.000 dengan bunga tunggal 5% per tahun selama 4 tahun. Berapa total bunga yang diperoleh?",
+                        options: ["Rp 1.600.000", "Rp 1.800.000", "Rp 2.000.000", "Rp 2.200.000"],
+                        correct: 0,
+                        explanation: "B = 8.000.000 × 0,05 × 4 = Rp 1.600.000"
+                    },
+                    {
+                        question: "Jika modal awal Rp 5.000.000 menjadi Rp 6.050.000 setelah 2 tahun dengan bunga majemuk, berapa suku bunganya?",
+                        options: ["8%", "10%", "12%", "15%"],
+                        correct: 1,
+                        explanation: "6.050.000 = 5.000.000(1+i)², (1+i)² = 1,21, 1+i = 1,1, i = 0,1 = 10%"
+                    },
+                    {
+                        question: "Modal Rp 12.000.000 dengan bunga majemuk 8% per tahun. Berapa modal akhir setelah 3 tahun?",
+                        options: ["Rp 15.116.544", "Rp 14.500.000", "Rp 15.000.000", "Rp 16.000.000"],
+                        correct: 0,
+                        explanation: "M₃ = 12.000.000 × (1,08)³ = 12.000.000 × 1,259712 = Rp 15.116.544"
+                    },
+                    {
+                        question: "Perbedaan utama antara bunga tunggal dan bunga majemuk adalah:",
+                        options: ["Bunga majemuk dihitung dari modal + bunga sebelumnya", "Bunga tunggal lebih besar", "Tidak ada perbedaan", "Bunga majemuk hanya untuk jangka pendek"],
+                        correct: 0,
+                        explanation: "Bunga majemuk dihitung dari modal awal ditambah bunga yang telah diperoleh sebelumnya, sedangkan bunga tunggal hanya dari modal awal."
+                    }
+                ]
+            },
+            "anuitas": {
+                content: `
+                    <h4 class="text-lg font-semibold mb-3">Pengertian Anuitas</h4>
+                    <p class="mb-4">Anuitas adalah pembayaran atau penerimaan sejumlah uang yang sama besarnya yang dilakukan secara berkala.</p>
+                    <div class="bg-purple-50 p-4 rounded-lg mb-4">
+                        <p class="font-semibold">Rumus Anuitas:</p>
+                        <p class="text-lg">A = M × [i(1+i)<sup>n</sup>] / [(1+i)<sup>n</sup> - 1]</p>
+                        <p class="text-sm text-gray-600">Dimana: A = Anuitas, M = Pinjaman, i = Suku bunga, n = Periode</p>
+                    </div>
+                    <h5 class="font-semibold mb-2">Komponen Anuitas:</h5>
+                    <ul class="list-disc list-inside mb-4 space-y-1">
+                        <li>Angsuran Pokok: bagian yang mengurangi hutang</li>
+                        <li>Bunga: bagian untuk membayar bunga pinjaman</li>
+                    </ul>
+                `,
+                examples: [
+                    {
+                        problem: "Pinjaman Rp 12.000.000 dengan bunga 2% per bulan akan dilunasi dengan anuitas selama 12 bulan. Berapa besar anuitas per bulan?",
+                        solution: "A = 12.000.000 × [0,02(1,02)¹²] / [(1,02)¹² - 1] = 12.000.000 × 0,1134 = Rp 1.360.800"
+                    }
+                ],
+                quiz: [
+                    {
+                        question: "Dalam sistem anuitas, yang dimaksud dengan angsuran pokok adalah:",
+                        options: ["Bunga pinjaman", "Bagian yang mengurangi hutang", "Total pembayaran", "Sisa hutang"],
+                        correct: 1,
+                        explanation: "Angsuran pokok adalah bagian dari anuitas yang digunakan untuk mengurangi hutang pokok."
+                    },
+                    {
+                        question: "Pinjaman Rp 6.000.000 dengan bunga 3% per bulan akan dilunasi dengan anuitas selama 6 bulan. Besar anuitas per bulan adalah:",
+                        options: ["Rp 1.121.000", "Rp 1.180.000", "Rp 1.200.000", "Rp 1.250.000"],
+                        correct: 0,
+                        explanation: "A = 6.000.000 × [0,03(1,03)⁶] / [(1,03)⁶ - 1] ≈ Rp 1.121.000"
+                    },
+                    {
+                        question: "Dalam anuitas, setiap periode pembayaran terdiri dari:",
+                        options: ["Hanya angsuran pokok", "Hanya bunga", "Angsuran pokok + bunga", "Modal awal"],
+                        correct: 2,
+                        explanation: "Setiap pembayaran anuitas terdiri dari angsuran pokok (mengurangi hutang) dan bunga."
+                    },
+                    {
+                        question: "Jika anuitas bulanan Rp 500.000 dan bunga bulan pertama Rp 120.000, maka angsuran pokok bulan pertama adalah:",
+                        options: ["Rp 380.000", "Rp 620.000", "Rp 500.000", "Rp 120.000"],
+                        correct: 0,
+                        explanation: "Angsuran pokok = Anuitas - Bunga = 500.000 - 120.000 = Rp 380.000"
+                    }
+                ]
+            },
+            "fungsi-komposisi": {
+                content: `
+                    <h4 class="text-lg font-semibold mb-3">Fungsi Komposisi</h4>
+                    <p class="mb-4">Fungsi komposisi adalah penggabungan dua atau lebih fungsi menjadi satu fungsi baru.</p>
+                    <div class="bg-blue-50 p-4 rounded-lg mb-4">
+                        <p class="font-semibold">Notasi Fungsi Komposisi:</p>
+                        <p class="text-lg">(f ∘ g)(x) = f(g(x))</p>
+                        <p class="text-sm text-gray-600">Dibaca: "f komposisi g dari x"</p>
+                    </div>
+                    <h5 class="font-semibold mb-2">Sifat-sifat Komposisi Fungsi:</h5>
+                    <ul class="list-disc list-inside mb-4 space-y-1">
+                        <li>Tidak komutatif: f ∘ g ≠ g ∘ f</li>
+                        <li>Asosiatif: (f ∘ g) ∘ h = f ∘ (g ∘ h)</li>
+                    </ul>
+                `,
+                examples: [
+                    {
+                        problem: "Jika f(x) = 2x + 3 dan g(x) = x² - 1, tentukan (f ∘ g)(x)!",
+                        solution: "(f ∘ g)(x) = f(g(x)) = f(x² - 1) = 2(x² - 1) + 3 = 2x² - 2 + 3 = 2x² + 1"
+                    }
+                ],
+                quiz: [
+                    {
+                        question: "Jika f(x) = x + 2 dan g(x) = 3x, maka (f ∘ g)(2) = ...",
+                        options: ["8", "10", "12", "14"],
+                        correct: 0,
+                        explanation: "(f ∘ g)(2) = f(g(2)) = f(6) = 6 + 2 = 8"
+                    },
+                    {
+                        question: "Jika f(x) = x² dan g(x) = x + 1, maka (g ∘ f)(x) = ...",
+                        options: ["x² + 1", "(x + 1)²", "x² + x + 1", "x + 1"],
+                        correct: 0,
+                        explanation: "(g ∘ f)(x) = g(f(x)) = g(x²) = x² + 1"
+                    },
+                    {
+                        question: "Diketahui f(x) = 2x - 1 dan (f ∘ g)(x) = 4x + 5. Maka g(x) = ...",
+                        options: ["2x + 3", "2x - 3", "x + 3", "4x + 3"],
+                        correct: 0,
+                        explanation: "(f ∘ g)(x) = f(g(x)) = 2g(x) - 1 = 4x + 5, maka 2g(x) = 4x + 6, g(x) = 2x + 3"
+                    },
+                    {
+                        question: "Sifat komposisi fungsi yang benar adalah:",
+                        options: ["Tidak komutatif", "Komutatif", "Tidak asosiatif", "Selalu menghasilkan fungsi linear"],
+                        correct: 0,
+                        explanation: "Komposisi fungsi tidak komutatif, artinya f ∘ g ≠ g ∘ f pada umumnya."
+                    }
+                ]
+            },
+            "fungsi-invers": {
+                content: `
+                    <h4 class="text-lg font-semibold mb-3">Fungsi Invers</h4>
+                    <p class="mb-4">Fungsi invers adalah fungsi yang membalikkan operasi dari fungsi asalnya.</p>
+                    <div class="bg-green-50 p-4 rounded-lg mb-4">
+                        <p class="font-semibold">Notasi Fungsi Invers:</p>
+                        <p class="text-lg">f⁻¹(x)</p>
+                        <p class="text-sm text-gray-600">Jika y = f(x), maka x = f⁻¹(y)</p>
+                    </div>
+                    <h5 class="font-semibold mb-2">Langkah Mencari Fungsi Invers:</h5>
+                    <ol class="list-decimal list-inside mb-4 space-y-1">
+                        <li>Ubah f(x) menjadi y</li>
+                        <li>Tukar posisi x dan y</li>
+                        <li>Nyatakan y dalam x</li>
+                        <li>Ganti y dengan f⁻¹(x)</li>
+                    </ol>
+                `,
+                examples: [
+                    {
+                        problem: "Tentukan invers dari f(x) = 3x - 5!",
+                        solution: "y = 3x - 5 → x = 3y - 5 → x + 5 = 3y → y = (x + 5)/3 → f⁻¹(x) = (x + 5)/3"
+                    }
+                ],
+                quiz: [
+                    {
+                        question: "Invers dari f(x) = 2x + 4 adalah:",
+                        options: ["f⁻¹(x) = (x - 4)/2", "f⁻¹(x) = (x + 4)/2", "f⁻¹(x) = 2x - 4", "f⁻¹(x) = x/2 - 4"],
+                        correct: 0,
+                        explanation: "y = 2x + 4 → x = 2y + 4 → x - 4 = 2y → y = (x - 4)/2"
+                    },
+                    {
+                        question: "Jika f(x) = (3x - 2)/(x + 1), maka f⁻¹(x) = ...",
+                        options: ["(x + 2)/(3 - x)", "(3x + 2)/(x - 1)", "(x - 2)/(3 + x)", "(2x + 1)/(3 - x)"],
+                        correct: 0,
+                        explanation: "y = (3x - 2)/(x + 1) → x = (3y - 2)/(y + 1) → x(y + 1) = 3y - 2 → xy + x = 3y - 2 → xy - 3y = -x - 2 → y(x - 3) = -x - 2 → y = (x + 2)/(3 - x)"
+                    },
+                    {
+                        question: "Jika f⁻¹(x) = 2x - 5, maka f(x) = ...",
+                        options: ["(x + 5)/2", "(x - 5)/2", "2x + 5", "x/2 + 5"],
+                        correct: 0,
+                        explanation: "Jika f⁻¹(x) = 2x - 5, maka untuk mencari f(x), kita cari invers dari f⁻¹(x). y = 2x - 5 → x = (y + 5)/2, jadi f(x) = (x + 5)/2"
+                    },
+                    {
+                        question: "Syarat agar suatu fungsi memiliki invers adalah:",
+                        options: ["Fungsi harus bijektif (satu-satu dan onto)", "Fungsi harus linear", "Fungsi harus kuadrat", "Fungsi harus kontinu"],
+                        correct: 0,
+                        explanation: "Fungsi memiliki invers jika dan hanya jika fungsi tersebut bijektif (satu-satu dan onto)."
+                    }
+                ]
+            },
+            "notasi-matriks": {
+                content: `
+                    <h4 class="text-lg font-semibold mb-3">Notasi dan Jenis Matriks</h4>
+                    <p class="mb-4">Matriks adalah susunan bilangan-bilangan yang disusun dalam baris dan kolom berbentuk persegi panjang.</p>
+                    <div class="bg-blue-50 p-4 rounded-lg mb-4">
+                        <p class="font-semibold">Notasi Matriks:</p>
+                        <p class="text-lg">A = [aᵢⱼ]ₘₓₙ</p>
+                        <p class="text-sm text-gray-600">m = banyak baris, n = banyak kolom</p>
+                    </div>
+                    <h5 class="font-semibold mb-2">Jenis-jenis Matriks:</h5>
+                    <ul class="list-disc list-inside mb-4 space-y-1">
+                        <li>Matriks Persegi: m = n</li>
+                        <li>Matriks Identitas: diagonal utama = 1, lainnya = 0</li>
+                        <li>Matriks Nol: semua elemen = 0</li>
+                        <li>Matriks Transpose: A^T</li>
+                    </ul>
+                `,
+                examples: [
+                    {
+                        problem: "Tentukan transpose dari matriks A = [[1, 2], [3, 4]]",
+                        solution: "A^T = [[1, 3], [2, 4]]"
+                    }
+                ],
+                quiz: [
+                    {
+                        question: "Matriks berukuran 3×2 memiliki:",
+                        options: ["3 baris, 2 kolom", "2 baris, 3 kolom", "5 elemen", "6 baris"],
+                        correct: 0,
+                        explanation: "Notasi m×n berarti m baris dan n kolom"
+                    },
+                    {
+                        question: "Transpose dari matriks A = [[1, 4, 7], [2, 5, 8]] adalah:",
+                        options: ["[[1, 2], [4, 5], [7, 8]]", "[[7, 8], [4, 5], [1, 2]]", "[[2, 5, 8], [1, 4, 7]]", "[[1, 4, 7], [2, 5, 8]]"],
+                        correct: 0,
+                        explanation: "Transpose matriks diperoleh dengan menukar baris menjadi kolom dan sebaliknya."
+                    },
+                    {
+                        question: "Matriks identitas berukuran 3×3 adalah:",
+                        options: ["[[1, 0, 0], [0, 1, 0], [0, 0, 1]]", "[[1, 1, 1], [1, 1, 1], [1, 1, 1]]", "[[0, 0, 0], [0, 0, 0], [0, 0, 0]]", "[[3, 0, 0], [0, 3, 0], [0, 0, 3]]"],
+                        correct: 0,
+                        explanation: "Matriks identitas memiliki elemen diagonal utama = 1 dan elemen lainnya = 0."
+                    },
+                    {
+                        question: "Jika A adalah matriks 2×3 dan B adalah matriks 3×4, maka A×B menghasilkan matriks berukuran:",
+                        options: ["2×4", "3×3", "2×3", "Tidak dapat dikalikan"],
+                        correct: 0,
+                        explanation: "Perkalian matriks A(m×n) × B(n×p) menghasilkan matriks berukuran m×p, yaitu 2×4."
+                    }
+                ]
+            },
+            "operasi-matriks": {
+                content: `
+                    <h4 class="text-lg font-semibold mb-3">Operasi pada Matriks</h4>
+                    <h5 class="font-semibold mb-2">1. Penjumlahan dan Pengurangan</h5>
+                    <p class="mb-2">Syarat: Matriks harus berukuran sama</p>
+                    <div class="bg-blue-50 p-4 rounded-lg mb-4">
+                        <p>A + B = [aᵢⱼ + bᵢⱼ]</p>
+                    </div>
+                    <h5 class="font-semibold mb-2">2. Perkalian Skalar</h5>
+                    <div class="bg-green-50 p-4 rounded-lg mb-4">
+                        <p>k × A = [k × aᵢⱼ]</p>
+                    </div>
+                    <h5 class="font-semibold mb-2">3. Perkalian Matriks</h5>
+                    <p class="mb-2">Syarat: Kolom matriks pertama = Baris matriks kedua</p>
+                    <div class="bg-purple-50 p-4 rounded-lg">
+                        <p>C = A × B, dimana cᵢⱼ = Σ(aᵢₖ × bₖⱼ)</p>
+                    </div>
+                `,
+                examples: [
+                    {
+                        problem: "Hitung A + B jika A = [[1, 2], [3, 4]] dan B = [[5, 6], [7, 8]]",
+                        solution: "A + B = [[1+5, 2+6], [3+7, 4+8]] = [[6, 8], [10, 12]]"
+                    }
+                ],
+                quiz: [
+                    {
+                        question: "Hasil dari 2 × [[1, 3], [2, 4]] adalah:",
+                        options: ["[[2, 6], [4, 8]]", "[[3, 5], [4, 6]]", "[[1, 3], [2, 4]]", "[[2, 3], [2, 4]]"],
+                        correct: 0,
+                        explanation: "Perkalian skalar: setiap elemen dikalikan dengan 2"
+                    },
+                    {
+                        question: "Jika A = [[2, 1], [3, 4]] dan B = [[1, 2], [0, 1]], maka A + B = ...",
+                        options: ["[[3, 3], [3, 5]]", "[[1, 3], [3, 3]]", "[[2, 2], [0, 4]]", "[[3, 1], [3, 4]]"],
+                        correct: 0,
+                        explanation: "A + B = [[2+1, 1+2], [3+0, 4+1]] = [[3, 3], [3, 5]]"
+                    },
+                    {
+                        question: "Hasil perkalian [[1, 2], [3, 4]] × [[2, 0], [1, 3]] adalah:",
+                        options: ["[[4, 6], [10, 12]]", "[[2, 0], [3, 12]]", "[[3, 2], [4, 7]]", "[[2, 6], [10, 0]]"],
+                        correct: 0,
+                        explanation: "Elemen (1,1) = 1×2 + 2×1 = 4, (1,2) = 1×0 + 2×3 = 6, (2,1) = 3×2 + 4×1 = 10, (2,2) = 3×0 + 4×3 = 12"
+                    },
+                    {
+                        question: "Syarat dua matriks dapat dijumlahkan adalah:",
+                        options: ["Berukuran sama", "Berbentuk persegi", "Memiliki determinan sama", "Salah satu harus matriks identitas"],
+                        correct: 0,
+                        explanation: "Dua matriks dapat dijumlahkan jika dan hanya jika keduanya berukuran sama."
+                    }
+                ]
+            },
+            "determinan-invers": {
+                content: `
+                    <h4 class="text-lg font-semibold mb-3">Determinan dan Invers Matriks</h4>
+                    <h5 class="font-semibold mb-2">Determinan Matriks 2×2</h5>
+                    <div class="bg-blue-50 p-4 rounded-lg mb-4">
+                        <p class="font-semibold">Untuk A = [[a, b], [c, d]]:</p>
+                        <p class="text-lg">det(A) = ad - bc</p>
+                    </div>
+                    <h5 class="font-semibold mb-2">Invers Matriks 2×2</h5>
+                    <div class="bg-green-50 p-4 rounded-lg mb-4">
+                        <p class="font-semibold">A⁻¹ = (1/det(A)) × [[d, -b], [-c, a]]</p>
+                        <p class="text-sm text-gray-600">Syarat: det(A) ≠ 0</p>
+                    </div>
+                `,
+                examples: [
+                    {
+                        problem: "Tentukan determinan dari A = [[3, 2], [1, 4]]",
+                        solution: "det(A) = (3)(4) - (2)(1) = 12 - 2 = 10"
+                    }
+                ],
+                quiz: [
+                    {
+                        question: "Determinan dari matriks [[2, 3], [1, 4]] adalah:",
+                        options: ["5", "8", "11", "14"],
+                        correct: 0,
+                        explanation: "det = (2)(4) - (3)(1) = 8 - 3 = 5"
+                    },
+                    {
+                        question: "Invers dari matriks [[1, 2], [3, 4]] adalah:",
+                        options: ["[[-2, 1], [1.5, -0.5]]", "[[4, -2], [-3, 1]]", "[[-0.5, 1], [1.5, -2]]", "[[1, -2], [-3, 4]]"],
+                        correct: 0,
+                        explanation: "det = 1×4 - 2×3 = -2, A⁻¹ = (1/-2) × [[4, -2], [-3, 1]] = [[-2, 1], [1.5, -0.5]]"
+                    },
+                    {
+                        question: "Matriks [[3, 6], [2, 4]] tidak memiliki invers karena:",
+                        options: ["Determinannya = 0", "Bukan matriks persegi", "Elemen negatif", "Terlalu besar"],
+                        correct: 0,
+                        explanation: "det = 3×4 - 6×2 = 12 - 12 = 0. Matriks tidak memiliki invers jika determinannya = 0."
+                    },
+                    {
+                        question: "Jika A⁻¹ = [[2, -1], [3, 4]], maka determinan dari A adalah:",
+                        options: ["1/11", "11", "-1/11", "-11"],
+                        correct: 0,
+                        explanation: "det(A⁻¹) = 2×4 - (-1)×3 = 8 + 3 = 11, maka det(A) = 1/det(A⁻¹) = 1/11"
+                    }
+                ]
+            },
+            "transformasi-fungsi": {
+                content: `
+                    <h4 class="text-lg font-semibold mb-3">Transformasi Fungsi</h4>
+                    <p class="mb-4">Transformasi fungsi adalah perubahan bentuk grafik fungsi melalui translasi, refleksi, rotasi, atau dilatasi.</p>
+                    <h5 class="font-semibold mb-2">Jenis Transformasi:</h5>
+                    <div class="space-y-3">
+                        <div class="bg-blue-50 p-3 rounded">
+                            <p class="font-semibold">1. Translasi (Pergeseran)</p>
+                            <p>f(x) → f(x - a) + b</p>
+                            <p class="text-sm">a: geser horizontal, b: geser vertikal</p>
+                        </div>
+                        <div class="bg-green-50 p-3 rounded">
+                            <p class="font-semibold">2. Refleksi (Pencerminan)</p>
+                            <p>Terhadap sumbu x: f(x) → -f(x)</p>
+                            <p>Terhadap sumbu y: f(x) → f(-x)</p>
+                        </div>
+                        <div class="bg-purple-50 p-3 rounded">
+                            <p class="font-semibold">3. Dilatasi (Peregangan)</p>
+                            <p>f(x) → af(bx)</p>
+                            <p class="text-sm">a: faktor vertikal, b: faktor horizontal</p>
+                        </div>
+                    </div>
+                `,
+                examples: [
+                    {
+                        problem: "Jika f(x) = x², tentukan hasil transformasi f(x-2) + 3!",
+                        solution: "f(x-2) + 3 = (x-2)² + 3 = x² - 4x + 4 + 3 = x² - 4x + 7"
+                    }
+                ],
+                quiz: [
+                    {
+                        question: "Transformasi f(x) = x² menjadi g(x) = -(x+1)² - 2 melibatkan:",
+                        options: ["Refleksi terhadap sumbu x, translasi kiri 1, turun 2", "Refleksi terhadap sumbu y, translasi kanan 1, naik 2", "Hanya translasi", "Hanya refleksi"],
+                        correct: 0,
+                        explanation: "Tanda minus = refleksi sumbu x, (x+1) = geser kiri 1, -2 = geser turun 2"
+                    },
+                    {
+                        question: "Jika f(x) = x², maka f(2x) mengalami transformasi:",
+                        options: ["Kompresi horizontal dengan faktor 1/2", "Dilatasi horizontal dengan faktor 2", "Kompresi vertikal dengan faktor 1/2", "Dilatasi vertikal dengan faktor 2"],
+                        correct: 0,
+                        explanation: "f(2x) menyebabkan kompresi horizontal dengan faktor 1/2 (grafik menjadi lebih sempit)."
+                    },
+                    {
+                        question: "Transformasi yang mengubah f(x) = |x| menjadi g(x) = 3|x - 4| + 1 adalah:",
+                        options: ["Dilatasi vertikal 3, translasi kanan 4, naik 1", "Dilatasi horizontal 3, translasi kiri 4, turun 1", "Refleksi sumbu x, translasi kanan 4", "Hanya translasi"],
+                        correct: 0,
+                        explanation: "Koefisien 3 = dilatasi vertikal, (x-4) = translasi kanan 4, +1 = translasi naik 1"
+                    },
+                    {
+                        question: "Hasil refleksi f(x) = 2x + 3 terhadap sumbu y adalah:",
+                        options: ["f(-x) = -2x + 3", "f(x) = -2x + 3", "f(x) = 2x - 3", "-f(x) = -2x - 3"],
+                        correct: 0,
+                        explanation: "Refleksi terhadap sumbu y: f(x) → f(-x), jadi f(-x) = 2(-x) + 3 = -2x + 3"
+                    }
+                ]
+            },
+            "komposisi-transformasi": {
+                content: `
+                    <h4 class="text-lg font-semibold mb-3">Komposisi Transformasi Fungsi</h4>
+                    <p class="mb-4">Komposisi transformasi adalah penerapan beberapa transformasi secara berurutan pada suatu fungsi.</p>
+                    <div class="bg-yellow-50 p-4 rounded-lg mb-4">
+                        <p class="font-semibold">Urutan Transformasi Penting!</p>
+                        <p class="text-sm">Hasil akhir bergantung pada urutan penerapan transformasi</p>
+                    </div>
+                    <h5 class="font-semibold mb-2">Contoh Komposisi:</h5>
+                    <ol class="list-decimal list-inside mb-4 space-y-2">
+                        <li>f(x) = x² (fungsi awal)</li>
+                        <li>Refleksi terhadap sumbu x: -x²</li>
+                        <li>Translasi ke kanan 2: -(x-2)²</li>
+                        <li>Translasi ke atas 1: -(x-2)² + 1</li>
+                    </ol>
+                `,
+                examples: [
+                    {
+                        problem: "Terapkan transformasi refleksi sumbu x kemudian translasi (2,3) pada f(x) = x²",
+                        solution: "1) Refleksi: -x² 2) Translasi: -(x-2)² + 3 = -x² + 4x - 4 + 3 = -x² + 4x - 1"
+                    }
+                ],
+                quiz: [
+                    {
+                        question: "Jika f(x) = x ditransformasi dengan refleksi sumbu y kemudian dilatasi vertikal faktor 2, hasilnya:",
+                        options: ["2(-x) = -2x", "-2x", "2x", "x"],
+                        correct: 0,
+                        explanation: "Refleksi sumbu y: f(-x) = -x, kemudian dilatasi vertikal: 2(-x) = -2x"
+                    },
+                    {
+                        question: "Komposisi transformasi f(x) = x² dengan translasi kanan 3 kemudian refleksi sumbu x menghasilkan:",
+                        options: ["-(x-3)²", "-(x+3)²", "(x-3)²", "-x² + 3"],
+                        correct: 0,
+                        explanation: "Translasi kanan 3: (x-3)², kemudian refleksi sumbu x: -(x-3)²"
+                    },
+                    {
+                        question: "Urutan transformasi yang berbeda akan menghasilkan:",
+                        options: ["Hasil yang berbeda", "Hasil yang sama", "Tidak ada pengaruh", "Hanya berlaku untuk fungsi linear"],
+                        correct: 0,
+                        explanation: "Urutan transformasi sangat penting karena komposisi transformasi tidak komutatif."
+                    },
+                    {
+                        question: "Jika g(x) = 2f(x-1) + 3, maka transformasi yang diterapkan pada f(x) adalah:",
+                        options: ["Translasi kanan 1, dilatasi vertikal 2, translasi naik 3", "Translasi kiri 1, dilatasi vertikal 2, translasi turun 3", "Dilatasi horizontal 2, translasi kanan 1", "Refleksi sumbu x, translasi naik 3"],
+                        correct: 0,
+                        explanation: "(x-1) = translasi kanan 1, koefisien 2 = dilatasi vertikal 2, +3 = translasi naik 3"
+                    }
+                ]
+            },
+            "persamaan-lingkaran": {
+                content: `
+                    <h4 class="text-lg font-semibold mb-3">Persamaan Lingkaran</h4>
+                    <h5 class="font-semibold mb-2">1. Lingkaran dengan Pusat O(0,0)</h5>
+                    <div class="bg-blue-50 p-4 rounded-lg mb-4">
+                        <p class="text-lg">x² + y² = r²</p>
+                        <p class="text-sm text-gray-600">r = jari-jari lingkaran</p>
+                    </div>
+                    <h5 class="font-semibold mb-2">2. Lingkaran dengan Pusat P(a,b)</h5>
+                    <div class="bg-green-50 p-4 rounded-lg mb-4">
+                        <p class="text-lg">(x - a)² + (y - b)² = r²</p>
+                        <p class="text-sm text-gray-600">Pusat: (a,b), jari-jari: r</p>
+                    </div>
+                    <h5 class="font-semibold mb-2">3. Bentuk Umum</h5>
+                    <div class="bg-purple-50 p-4 rounded-lg">
+                        <p class="text-lg">x² + y² + Dx + Ey + F = 0</p>
+                        <p class="text-sm text-gray-600">Pusat: (-D/2, -E/2), r² = (D² + E² - 4F)/4</p>
+                    </div>
+                `,
+                examples: [
+                    {
+                        problem: "Tentukan pusat dan jari-jari lingkaran x² + y² - 4x + 6y - 3 = 0",
+                        solution: "D = -4, E = 6, F = -3. Pusat: (2, -3), r² = (16 + 36 + 12)/4 = 16, r = 4"
+                    }
+                ],
+                quiz: [
+                    {
+                        question: "Persamaan lingkaran dengan pusat (3, -2) dan jari-jari 5 adalah:",
+                        options: ["(x-3)² + (y+2)² = 25", "(x+3)² + (y-2)² = 25", "(x-3)² + (y-2)² = 5", "x² + y² = 25"],
+                        correct: 0,
+                        explanation: "Pusat (3, -2) dan r = 5, maka (x-3)² + (y-(-2))² = 5² → (x-3)² + (y+2)² = 25"
+                    },
+                    {
+                        question: "Pusat dan jari-jari lingkaran x² + y² - 6x + 4y - 12 = 0 adalah:",
+                        options: ["Pusat (3, -2), r = 5", "Pusat (-3, 2), r = 5", "Pusat (3, -2), r = 25", "Pusat (6, -4), r = 12"],
+                        correct: 0,
+                        explanation: "D = -6, E = 4, F = -12. Pusat = (-D/2, -E/2) = (3, -2), r² = (36 + 16 + 48)/4 = 25, r = 5"
+                    },
+                    {
+                        question: "Lingkaran x² + y² = 16 memiliki:",
+                        options: ["Pusat (0,0) dan jari-jari 4", "Pusat (0,0) dan jari-jari 16", "Pusat (4,4) dan jari-jari 4", "Pusat (16,16) dan jari-jari 1"],
+                        correct: 0,
+                        explanation: "Bentuk x² + y² = r² dengan r² = 16, maka r = 4 dan pusat di (0,0)"
+                    },
+                    {
+                        question: "Persamaan lingkaran yang melalui titik (0,0), (4,0), dan (0,3) adalah:",
+                        options: ["(x-2)² + (y-1.5)² = 6.25", "x² + y² = 25", "(x-2)² + (y-3)² = 9", "x² + y² = 16"],
+                        correct: 0,
+                        explanation: "Pusat lingkaran adalah (2, 1.5) dan jari-jari = 2.5, sehingga persamaannya (x-2)² + (y-1.5)² = 6.25"
+                    }
+                ]
+            },
+            "garis-singgung": {
+                content: `
+                    <h4 class="text-lg font-semibold mb-3">Garis Singgung Lingkaran</h4>
+                    <h5 class="font-semibold mb-2">1. Garis Singgung dari Titik pada Lingkaran</h5>
+                    <div class="bg-blue-50 p-4 rounded-lg mb-4">
+                        <p class="font-semibold">Untuk lingkaran x² + y² = r²:</p>
+                        <p>Titik singgung (x₁, y₁): x₁x + y₁y = r²</p>
+                    </div>
+                    <h5 class="font-semibold mb-2">2. Garis Singgung dari Titik di Luar Lingkaran</h5>
+                    <div class="bg-green-50 p-4 rounded-lg mb-4">
+                        <p class="font-semibold">Persamaan garis singgung:</p>
+                        <p>y - y₁ = m(x - x₁)</p>
+                        <p class="text-sm">dengan syarat jarak pusat ke garis = r</p>
+                    </div>
+                    <h5 class="font-semibold mb-2">3. Panjang Garis Singgung</h5>
+                    <div class="bg-purple-50 p-4 rounded-lg">
+                        <p class="text-lg">d = √[(x₁ - a)² + (y₁ - b)² - r²]</p>
+                        <p class="text-sm text-gray-600">dari titik (x₁, y₁) ke lingkaran pusat (a,b)</p>
+                    </div>
+                `,
+                examples: [
+                    {
+                        problem: "Tentukan persamaan garis singgung lingkaran x² + y² = 25 di titik (3, 4)",
+                        solution: "Menggunakan rumus x₁x + y₁y = r²: 3x + 4y = 25"
+                    }
+                ],
+                quiz: [
+                    {
+                        question: "Panjang garis singgung dari titik (5, 0) ke lingkaran x² + y² = 9 adalah:",
+                        options: ["4", "5", "3", "6"],
+                        correct: 0,
+                        explanation: "d = √[(5-0)² + (0-0)² - 9] = √[25 - 9] = √16 = 4"
+                    },
+                    {
+                        question: "Persamaan garis singgung lingkaran x² + y² = 25 di titik (3, 4) adalah:",
+                        options: ["3x + 4y = 25", "4x + 3y = 25", "3x - 4y = 25", "x + y = 7"],
+                        correct: 0,
+                        explanation: "Menggunakan rumus x₁x + y₁y = r² dengan (x₁, y₁) = (3, 4) dan r² = 25: 3x + 4y = 25"
+                    },
+                    {
+                        question: "Dari titik (6, 8) dapat dibuat garis singgung ke lingkaran x² + y² = 25. Panjang garis singgungnya adalah:",
+                        options: ["√75 = 5√3", "10", "√39", "6"],
+                        correct: 0,
+                        explanation: "d = √[(6-0)² + (8-0)² - 25] = √[36 + 64 - 25] = √75 = 5√3"
+                    },
+                    {
+                        question: "Garis singgung lingkaran (x-2)² + (y-1)² = 5 di titik (4, 2) adalah:",
+                        options: ["2x + y = 10", "x + 2y = 6", "2x - y = 6", "x - y = 2"],
+                        correct: 0,
+                        explanation: "Pusat (2,1), titik singgung (4,2). Gradien jari-jari = (2-1)/(4-2) = 1/2. Gradien garis singgung = -2. Persamaan: y - 2 = -2(x - 4) → 2x + y = 10"
+                    }
+                ]
+            }
+        };
+
+        // State management
+        let currentClass = null;
+        let currentChapter = null;
+        let currentSubChapter = null;
+        let currentQuizIndex = 0;
+        let quizScore = 0;
+        let currentQuizData = [];
+
+        // Navigation functions
+        function showHome() {
+            document.getElementById('homePage').classList.remove('hidden');
+            document.getElementById('classPage').classList.add('hidden');
+            document.getElementById('chapterPage').classList.add('hidden');
+            document.getElementById('quizPage').classList.add('hidden');
+            currentClass = null;
+            currentChapter = null;
+        }
+
+        function showClass(classNum) {
+            currentClass = classNum;
+            const classData = curriculum[classNum];
+            
+            document.getElementById('homePage').classList.add('hidden');
+            document.getElementById('classPage').classList.remove('hidden');
+            document.getElementById('chapterPage').classList.add('hidden');
+            document.getElementById('quizPage').classList.add('hidden');
+            
+            document.getElementById('classTitle').textContent = classData.title;
+            
+            const chaptersGrid = document.getElementById('chaptersGrid');
+            chaptersGrid.innerHTML = '';
+            
+            classData.chapters.forEach(chapter => {
+                const chapterCard = document.createElement('div');
+                chapterCard.className = 'bg-white rounded-xl shadow-lg p-6 card-hover cursor-pointer';
+                chapterCard.onclick = () => showChapter(chapter.id);
+                
+                chapterCard.innerHTML = `
+                    <div class="text-center">
+                        <div class="text-4xl mb-4">${chapter.icon}</div>
+                        <h3 class="text-xl font-bold text-gray-800 mb-3">${chapter.title}</h3>
+                        <div class="space-y-2">
+                            ${chapter.subChapters.map(sub => `
+                                <div class="text-sm text-gray-600 bg-gray-50 p-2 rounded">
+                                    ${sub.title}
+                                </div>
+                            `).join('')}
+                        </div>
+                        <button class="mt-4 bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition-colors">
+                            Mulai Belajar
+                        </button>
+                    </div>
+                `;
+                
+                chaptersGrid.appendChild(chapterCard);
+            });
+        }
+
+        function showChapter(chapterId) {
+            currentChapter = chapterId;
+            const classData = curriculum[currentClass];
+            const chapter = classData.chapters.find(c => c.id === chapterId);
+            
+            document.getElementById('classPage').classList.add('hidden');
+            document.getElementById('chapterPage').classList.remove('hidden');
+            
+            document.getElementById('chapterTitle').textContent = chapter.title;
+            
+            // Populate sub chapters
+            const subChaptersList = document.getElementById('subChaptersList');
+            subChaptersList.innerHTML = '';
+            
+            chapter.subChapters.forEach((subChapter, index) => {
+                const subChapterItem = document.createElement('button');
+                subChapterItem.className = 'w-full text-left p-3 rounded-lg hover:bg-blue-50 transition-colors';
+                subChapterItem.textContent = subChapter.title;
+                subChapterItem.onclick = () => showSubChapter(subChapter.id);
+                
+                if (index === 0) {
+                    subChapterItem.classList.add('bg-blue-100');
+                    showSubChapter(subChapter.id);
+                }
+                
+                subChaptersList.appendChild(subChapterItem);
+            });
+        }
+
+        function showSubChapter(subChapterId) {
+            currentSubChapter = subChapterId;
+            const material = materials[subChapterId];
+            
+            if (!material) return;
+            
+            // Update active sub chapter
+            document.querySelectorAll('#subChaptersList button').forEach(btn => {
+                btn.classList.remove('bg-blue-100');
+            });
+            event.target.classList.add('bg-blue-100');
+            
+            // Populate material content
+            document.getElementById('materialContent').innerHTML = material.content;
+            
+            // Populate example problems
+            const exampleProblems = document.getElementById('exampleProblems');
+            exampleProblems.innerHTML = '';
+            
+            material.examples.forEach((example, index) => {
+                const exampleDiv = document.createElement('div');
+                exampleDiv.className = 'bg-gray-50 p-4 rounded-lg';
+                exampleDiv.innerHTML = `
+                    <h5 class="font-semibold mb-2">Contoh ${index + 1}:</h5>
+                    <p class="mb-2">${example.problem}</p>
+                    <div class="bg-white p-3 rounded border-l-4 border-green-500">
+                        <strong>Penyelesaian:</strong> ${example.solution}
+                    </div>
+                `;
+                exampleProblems.appendChild(exampleDiv);
+            });
+            
+            // Setup practice quiz button
+            const practiceQuiz = document.getElementById('practiceQuiz');
+            practiceQuiz.innerHTML = `
+                <p class="mb-4">Uji pemahaman Anda dengan mengerjakan latihan soal!</p>
+                <button onclick="startQuiz('${subChapterId}')" class="bg-green-600 text-white px-6 py-3 rounded-lg hover:bg-green-700 transition-colors">
+                    🎯 Mulai Latihan Soal
+                </button>
+            `;
+        }
+
+        function goBackToClass() {
+            showClass(currentClass);
+        }
+
+        function goBackToChapter() {
+            showChapter(currentChapter);
+        }
+
+        function startQuiz(subChapterId) {
+            const material = materials[subChapterId];
+            if (!material || !material.quiz) return;
+            
+            currentQuizData = material.quiz;
+            currentQuizIndex = 0;
+            quizScore = 0;
+            
+            document.getElementById('chapterPage').classList.add('hidden');
+            document.getElementById('quizPage').classList.remove('hidden');
+            
+            document.getElementById('totalQuestions').textContent = currentQuizData.length;
+            document.getElementById('currentScore').textContent = quizScore;
+            
+            showQuizQuestion();
+        }
+
+        function showQuizQuestion() {
+            if (currentQuizIndex >= currentQuizData.length) {
+                showQuizResults();
+                return;
+            }
+            
+            const question = currentQuizData[currentQuizIndex];
+            document.getElementById('currentQuestion').textContent = currentQuizIndex + 1;
+            
+            const quizContent = document.getElementById('quizContent');
+            quizContent.innerHTML = `
+                <h3 class="text-xl font-bold mb-6">Soal ${currentQuizIndex + 1}</h3>
+                <p class="text-lg mb-6">${question.question}</p>
+                <div class="space-y-3">
+                    ${question.options.map((option, index) => `
+                        <button onclick="selectAnswer(${index})" class="w-full text-left p-4 border-2 border-gray-200 rounded-lg hover:border-blue-300 hover:bg-blue-50 transition-colors">
+                            ${String.fromCharCode(65 + index)}. ${option}
+                        </button>
+                    `).join('')}
+                </div>
+            `;
+        }
+
+        function selectAnswer(selectedIndex) {
+            const question = currentQuizData[currentQuizIndex];
+            const isCorrect = selectedIndex === question.correct;
+            
+            if (isCorrect) {
+                quizScore++;
+                const currentScoreDisplay = Math.round((quizScore / currentQuizData.length) * 100);
+                document.getElementById('currentScore').textContent = currentScoreDisplay;
+            }
+            
+            // Show feedback
+            const buttons = document.querySelectorAll('#quizContent button');
+            buttons.forEach((btn, index) => {
+                btn.disabled = true;
+                if (index === question.correct) {
+                    btn.classList.add('bg-green-100', 'border-green-500', 'text-green-800');
+                } else if (index === selectedIndex && !isCorrect) {
+                    btn.classList.add('bg-red-100', 'border-red-500', 'text-red-800');
+                }
+            });
+            
+            // Show explanation
+            const quizContent = document.getElementById('quizContent');
+            quizContent.innerHTML += `
+                <div class="mt-6 p-4 bg-blue-50 rounded-lg">
+                    <h4 class="font-semibold mb-2">${isCorrect ? '✅ Benar!' : '❌ Kurang Tepat'}</h4>
+                    <p>${question.explanation}</p>
+                </div>
+                <button onclick="nextQuestion()" class="mt-4 bg-blue-600 text-white px-6 py-2 rounded-lg hover:bg-blue-700 transition-colors">
+                    ${currentQuizIndex < currentQuizData.length - 1 ? 'Soal Berikutnya' : 'Lihat Hasil'}
+                </button>
+            `;
+        }
+
+        function nextQuestion() {
+            currentQuizIndex++;
+            showQuizQuestion();
+        }
+
+        function showQuizResults() {
+            const finalScore = Math.round((quizScore / currentQuizData.length) * 100);
+            let message = '';
+            let emoji = '';
+            
+            if (finalScore >= 80) {
+                message = 'Excellent! Anda sangat memahami materi ini.';
+                emoji = '🎉';
+            } else if (finalScore >= 60) {
+                message = 'Good job! Anda cukup memahami materi ini.';
+                emoji = '👏';
+            } else {
+                message = 'Perlu belajar lagi. Jangan menyerah!';
+                emoji = '💪';
+            }
+            
+            const quizContent = document.getElementById('quizContent');
+            quizContent.innerHTML = `
+                <div class="text-center">
+                    <div class="text-6xl mb-4">${emoji}</div>
+                    <h3 class="text-2xl font-bold mb-4">Quiz Selesai!</h3>
+                    <div class="text-4xl font-bold text-blue-600 mb-2">Skor: ${finalScore}/100</div>
+                    <div class="text-lg text-gray-600 mb-4">Jawaban Benar: ${quizScore}/${currentQuizData.length}</div>
+                    <p class="text-lg mb-6">${message}</p>
+                    <div class="space-x-4">
+                        <button onclick="startQuiz('${currentSubChapter}')" class="bg-green-600 text-white px-6 py-2 rounded-lg hover:bg-green-700 transition-colors">
+                            🔄 Ulangi Quiz
+                        </button>
+                        <button onclick="goBackToChapter()" class="bg-blue-600 text-white px-6 py-2 rounded-lg hover:bg-blue-700 transition-colors">
+                            📚 Kembali ke Materi
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+
+        // Navigation management
+        function updateNavigation() {
+            const nav = document.getElementById('mainNav');
+            
+            if (!currentUser) {
+                nav.innerHTML = '';
+                return;
+            }
+            
+            if (userType === 'student') {
+                nav.innerHTML = `
+                    <button onclick="showStudentDashboard()" class="hover:text-blue-200 transition-colors">Dashboard</button>
+                    <button onclick="showClass(${currentUser.class})" class="hover:text-blue-200 transition-colors">Kelas ${currentUser.class}</button>
+                    <button onclick="logout()" class="hover:text-blue-200 transition-colors">Logout</button>
+                `;
+            } else if (userType === 'teacher') {
+                nav.innerHTML = `
+                    <button onclick="showTeacherDashboard()" class="hover:text-blue-200 transition-colors">Dashboard</button>
+                    <button onclick="showClass(11)" class="hover:text-blue-200 transition-colors">Kelas XI</button>
+                    <button onclick="showClass(12)" class="hover:text-blue-200 transition-colors">Kelas XII</button>
+                    <button onclick="logout()" class="hover:text-blue-200 transition-colors">Logout</button>
+                `;
+            }
+        }
+
+        // Login and authentication functions
+        function showLoginSelection() {
+            hideAllPages();
+            document.getElementById('loginSelectionPage').classList.remove('hidden');
+            updateNavigation();
+        }
+
+        function showLoginForm(type) {
+            userType = type;
+            hideAllPages();
+            document.getElementById('loginFormPage').classList.remove('hidden');
+            
+            if (type === 'student') {
+                document.getElementById('loginIcon').textContent = '🎓';
+                document.getElementById('loginTitle').textContent = 'Login Siswa';
+                document.getElementById('demoCredentials').innerHTML = `
+                    <p><strong>Siswa:</strong> siswa1 / siswa123</p>
+                    <p><strong>Siswa:</strong> siswa2 / siswa123</p>
+                    <p><strong>Siswa:</strong> siswa3 / siswa123</p>
+                    <p><strong>Siswa:</strong> siswa4 / siswa123</p>
+                `;
+            } else {
+                document.getElementById('loginIcon').textContent = '👨‍🏫';
+                document.getElementById('loginTitle').textContent = 'Login Guru';
+                document.getElementById('demoCredentials').innerHTML = `
+                    <p><strong>Guru:</strong> guru1 / guru123</p>
+                `;
+            }
+        }
+
+        function handleLogin(event) {
+            event.preventDefault();
+            
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            
+            let user = null;
+            
+            if (userType === 'student') {
+                user = users.students.find(s => s.username === username && s.password === password);
+            } else {
+                user = users.teachers.find(t => t.username === username && t.password === password);
+            }
+            
+            if (user) {
+                currentUser = user;
+                updateNavigation();
+                if (userType === 'student') {
+                    showStudentDashboard();
+                } else {
+                    showTeacherDashboard();
+                }
+            } else {
+                alert('Username atau password salah!');
+            }
+        }
+
+        function logout() {
+            currentUser = null;
+            userType = null;
+            document.getElementById('username').value = '';
+            document.getElementById('password').value = '';
+            showLoginSelection();
+        }
+
+        function hideAllPages() {
+            const pages = ['loginSelectionPage', 'loginFormPage', 'teacherDashboard', 'studentDashboard', 'homePage', 'classPage', 'chapterPage', 'quizPage'];
+            pages.forEach(page => {
+                document.getElementById(page).classList.add('hidden');
+            });
+        }
+
+        // Teacher Dashboard Functions
+        function showTeacherDashboard() {
+            hideAllPages();
+            document.getElementById('teacherDashboard').classList.remove('hidden');
+            document.getElementById('teacherName').textContent = currentUser.name;
+            
+            populateTeacherStats();
+            populateStudentProgressTable();
+            populateDetailedProgress();
+        }
+
+        function populateTeacherStats() {
+            // Calculate statistics
+            let totalCompleted = 0;
+            let totalScores = [];
+            let totalTime = 0;
+            
+            Object.values(studentProgress).forEach(progress => {
+                Object.values(progress).forEach(material => {
+                    if (material.completed) {
+                        totalCompleted++;
+                        totalScores.push(material.score);
+                    }
+                    totalTime += material.timeSpent;
+                });
+            });
+            
+            const avgScore = totalScores.length > 0 ? (totalScores.reduce((a, b) => a + b, 0) / totalScores.length).toFixed(1) : 0;
+            
+            document.getElementById('completedMaterials').textContent = totalCompleted;
+            document.getElementById('averageScore').textContent = avgScore;
+            document.getElementById('totalTime').textContent = totalTime + ' menit';
+        }
+
+        function populateStudentProgressTable() {
+            const tbody = document.getElementById('studentProgressTable');
+            tbody.innerHTML = '';
+            
+            users.students.forEach(student => {
+                const progress = studentProgress[student.id] || {};
+                const materials = Object.values(progress);
+                const completed = materials.filter(m => m.completed).length;
+                const avgScore = materials.length > 0 ? 
+                    (materials.filter(m => m.completed).reduce((sum, m) => sum + m.score, 0) / materials.filter(m => m.completed).length || 0).toFixed(1) : 0;
+                const totalTime = materials.reduce((sum, m) => sum + m.timeSpent, 0);
+                
+                const status = completed > 0 ? 
+                    (completed === materials.length ? 'Selesai' : 'Dalam Progress') : 'Belum Mulai';
+                const statusClass = completed > 0 ? 
+                    (completed === materials.length ? 'text-green-600' : 'text-yellow-600') : 'text-gray-600';
+                
+                const row = document.createElement('tr');
+                row.className = 'border-b hover:bg-gray-50';
+                row.innerHTML = `
+                    <td class="py-3 px-4 font-medium">${student.name}</td>
+                    <td class="py-3 px-4">Kelas ${student.class}</td>
+                    <td class="py-3 px-4">${completed}/${materials.length}</td>
+                    <td class="py-3 px-4">${avgScore}</td>
+                    <td class="py-3 px-4">${totalTime} menit</td>
+                    <td class="py-3 px-4 ${statusClass} font-medium">${status}</td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+
+        function populateDetailedProgress() {
+            const container = document.getElementById('detailedProgress');
+            container.innerHTML = '';
+            
+            // Group by class
+            const class11Students = users.students.filter(s => s.class === 11);
+            const class12Students = users.students.filter(s => s.class === 12);
+            
+            [
+                { title: 'Kelas XI', students: class11Students, materials: ['bunga-tunggal-majemuk', 'anuitas', 'fungsi-komposisi', 'fungsi-invers', 'notasi-matriks', 'operasi-matriks', 'determinan-invers'] },
+                { title: 'Kelas XII', students: class12Students, materials: ['transformasi-fungsi', 'komposisi-transformasi', 'persamaan-lingkaran', 'garis-singgung'] }
+            ].forEach(classGroup => {
+                const classDiv = document.createElement('div');
+                classDiv.className = 'mb-8';
+                classDiv.innerHTML = `
+                    <h4 class="text-lg font-semibold mb-4">${classGroup.title}</h4>
+                    <div class="grid gap-4">
+                        ${classGroup.materials.map(materialId => {
+                            const materialName = getMaterialName(materialId);
+                            const studentsData = classGroup.students.map(student => {
+                                const progress = studentProgress[student.id] && studentProgress[student.id][materialId];
+                                return {
+                                    name: student.name,
+                                    completed: progress ? progress.completed : false,
+                                    score: progress ? progress.score : 0,
+                                    timeSpent: progress ? progress.timeSpent : 0
+                                };
+                            });
+                            
+                            return `
+                                <div class="bg-gray-50 p-4 rounded-lg">
+                                    <h5 class="font-medium mb-3">${materialName}</h5>
+                                    <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-2">
+                                        ${studentsData.map(data => `
+                                            <div class="text-sm p-2 rounded ${data.completed ? 'bg-green-100 text-green-800' : 'bg-gray-200 text-gray-600'}">
+                                                <div class="font-medium">${data.name}</div>
+                                                <div>${data.completed ? `Skor: ${data.score}` : 'Belum selesai'}</div>
+                                                <div>${data.timeSpent} menit</div>
+                                            </div>
+                                        `).join('')}
+                                    </div>
+                                </div>
+                            `;
+                        }).join('')}
+                    </div>
+                `;
+                container.appendChild(classDiv);
+            });
+        }
+
+        // Student Dashboard Functions
+        function showStudentDashboard() {
+            hideAllPages();
+            document.getElementById('studentDashboard').classList.remove('hidden');
+            document.getElementById('studentName').textContent = currentUser.name;
+            
+            populateStudentStats();
+            populateStudentProgress();
+            populateContinueLearning();
+        }
+
+        function populateStudentStats() {
+            const progress = studentProgress[currentUser.id] || {};
+            const materials = Object.values(progress);
+            const completed = materials.filter(m => m.completed).length;
+            const avgScore = materials.length > 0 ? 
+                (materials.filter(m => m.completed).reduce((sum, m) => sum + m.score, 0) / materials.filter(m => m.completed).length || 0).toFixed(1) : 0;
+            const totalTime = materials.reduce((sum, m) => sum + m.timeSpent, 0);
+            
+            document.getElementById('studentCompletedMaterials').textContent = completed;
+            document.getElementById('studentAverageScore').textContent = avgScore;
+            document.getElementById('studentTotalTime').textContent = totalTime + ' menit';
+        }
+
+        function populateStudentProgress() {
+            const container = document.getElementById('studentProgressChart');
+            const progress = studentProgress[currentUser.id] || {};
+            
+            container.innerHTML = '';
+            
+            Object.entries(progress).forEach(([materialId, data]) => {
+                const materialName = getMaterialName(materialId);
+                const progressBar = document.createElement('div');
+                progressBar.className = 'mb-4';
+                progressBar.innerHTML = `
+                    <div class="flex justify-between items-center mb-2">
+                        <span class="text-sm font-medium">${materialName}</span>
+                        <span class="text-sm ${data.completed ? 'text-green-600' : 'text-gray-500'}">
+                            ${data.completed ? `Selesai (${data.score})` : 'Dalam Progress'}
+                        </span>
+                    </div>
+                    <div class="w-full bg-gray-200 rounded-full h-2">
+                        <div class="bg-blue-600 h-2 rounded-full" style="width: ${data.completed ? 100 : 50}%"></div>
+                    </div>
+                    <div class="text-xs text-gray-500 mt-1">Waktu belajar: ${data.timeSpent} menit</div>
+                `;
+                container.appendChild(progressBar);
+            });
+        }
+
+        function populateContinueLearning() {
+            const container = document.getElementById('continuelearning');
+            const classData = curriculum[currentUser.class];
+            
+            container.innerHTML = `
+                <div class="grid md:grid-cols-2 gap-4">
+                    ${classData.chapters.map(chapter => `
+                        <div class="border rounded-lg p-4 hover:bg-gray-50 cursor-pointer" onclick="startLearning('${chapter.id}')">
+                            <div class="flex items-center mb-2">
+                                <span class="text-2xl mr-3">${chapter.icon}</span>
+                                <h4 class="font-medium">${chapter.title}</h4>
+                            </div>
+                            <p class="text-sm text-gray-600">${chapter.subChapters.length} sub materi</p>
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+        }
+
+        function startLearning(chapterId) {
+            showChapter(chapterId);
+        }
+
+        function getMaterialName(materialId) {
+            const names = {
+                'bunga-tunggal-majemuk': 'Bunga Tunggal dan Majemuk',
+                'anuitas': 'Anuitas',
+                'fungsi-komposisi': 'Fungsi Komposisi',
+                'fungsi-invers': 'Fungsi Invers',
+                'notasi-matriks': 'Notasi Matriks',
+                'operasi-matriks': 'Operasi Matriks',
+                'determinan-invers': 'Determinan dan Invers Matriks',
+                'transformasi-fungsi': 'Transformasi Fungsi',
+                'komposisi-transformasi': 'Komposisi Transformasi',
+                'persamaan-lingkaran': 'Persamaan Lingkaran',
+                'garis-singgung': 'Garis Singgung Lingkaran'
+            };
+            return names[materialId] || materialId;
+        }
+
+        // Update existing navigation functions
+        function showHome() {
+            if (!currentUser) {
+                showLoginSelection();
+                return;
+            }
+            
+            document.getElementById('homePage').classList.remove('hidden');
+            document.getElementById('classPage').classList.add('hidden');
+            document.getElementById('chapterPage').classList.add('hidden');
+            document.getElementById('quizPage').classList.add('hidden');
+            document.getElementById('studentDashboard').classList.add('hidden');
+            document.getElementById('teacherDashboard').classList.add('hidden');
+            currentClass = null;
+            currentChapter = null;
+        }
+
+        // Update quiz completion to track progress
+        function showQuizResults() {
+            const finalScore = Math.round((quizScore / currentQuizData.length) * 100);
+            let message = '';
+            let emoji = '';
+            
+            if (finalScore >= 80) {
+                message = 'Excellent! Anda sangat memahami materi ini.';
+                emoji = '🎉';
+            } else if (finalScore >= 60) {
+                message = 'Good job! Anda cukup memahami materi ini.';
+                emoji = '👏';
+            } else {
+                message = 'Perlu belajar lagi. Jangan menyerah!';
+                emoji = '💪';
+            }
+            
+            // Update student progress
+            if (currentUser && userType === 'student') {
+                if (!studentProgress[currentUser.id]) {
+                    studentProgress[currentUser.id] = {};
+                }
+                
+                studentProgress[currentUser.id][currentSubChapter] = {
+                    completed: finalScore >= 60,
+                    score: finalScore,
+                    timeSpent: (studentProgress[currentUser.id][currentSubChapter]?.timeSpent || 0) + 30 // Add 30 minutes as example
+                };
+            }
+            
+            const quizContent = document.getElementById('quizContent');
+            quizContent.innerHTML = `
+                <div class="text-center">
+                    <div class="text-6xl mb-4">${emoji}</div>
+                    <h3 class="text-2xl font-bold mb-4">Quiz Selesai!</h3>
+                    <div class="text-4xl font-bold text-blue-600 mb-2">Skor: ${finalScore}/100</div>
+                    <div class="text-lg text-gray-600 mb-4">Jawaban Benar: ${quizScore}/${currentQuizData.length}</div>
+                    <p class="text-lg mb-6">${message}</p>
+                    <div class="space-x-4">
+                        <button onclick="startQuiz('${currentSubChapter}')" class="bg-green-600 text-white px-6 py-2 rounded-lg hover:bg-green-700 transition-colors">
+                            🔄 Ulangi Quiz
+                        </button>
+                        <button onclick="goBackToChapter()" class="bg-blue-600 text-white px-6 py-2 rounded-lg hover:bg-blue-700 transition-colors">
+                            📚 Kembali ke Materi
+                        </button>
+                        ${userType === 'student' ? `
+                            <button onclick="showStudentDashboard()" class="bg-purple-600 text-white px-6 py-2 rounded-lg hover:bg-purple-700 transition-colors">
+                                📊 Lihat Dashboard
+                            </button>
+                        ` : ''}
+                    </div>
+                </div>
+            `;
+        }
+
+        // Initialize app
+        showLoginSelection();
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9774f89d22af9cf0',t:'MTc1NjU2NDA3MC4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
